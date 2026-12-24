@@ -1,0 +1,20 @@
+{
+  "title": "Prepare release notes",
+  "objective": "Organize action items and produce the release report",
+  "steps": [
+    {
+      "name": "notes-organizer",
+      "version": "1",
+      "inputs": {
+        "message": "TODO: Verify tests\nDecision: Review the new release"
+      }
+    },
+    {
+      "name": "report-artifact",
+      "version": "1",
+      "inputs": {
+        "report": "# Release checklist\n\n- Review tests\n- Review security limitations\n- Publish after approval"
+      }
+    }
+  ]
+}

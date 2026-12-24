@@ -1,0 +1,38 @@
+{
+  "publisher": "ExamplePublisher",
+  "name": "reporting",
+  "version": "1",
+  "description": "A local Markdown reporting workflow",
+  "workflows": [
+    {
+      "name": "report-artifact",
+      "version": "1",
+      "description": "Create a downloadable Markdown report locally.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "report": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "report"
+        ],
+        "additionalProperties": false
+      },
+      "nodes": [
+        {
+          "id": "report",
+          "kind": "artifact",
+          "config": {
+            "format": "md",
+            "name": "report.md",
+            "content": {
+              "$ref": "inputs.report"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

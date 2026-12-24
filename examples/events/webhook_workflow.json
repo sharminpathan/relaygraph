@@ -1,0 +1,1 @@
+{"name":"incoming-event","version":"1","nodes":[{"id":"payload","kind":"value","config":{"value":{"$ref":"inputs.event"}}}]}

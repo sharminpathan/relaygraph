@@ -1,0 +1,37 @@
+{
+  "name": "sandbox-report",
+  "version": "1",
+  "nodes": [
+    {
+      "id": "report",
+      "kind": "sandbox",
+      "timeout": 40,
+      "approval": "Review the Python program and input before isolated execution.",
+      "config": {
+        "code": "import json, csv\nfrom pathlib import Path\nrows=json.load(open('input.json'))['rows']\nwith open('artifacts/report.csv','w') as f:\n    csv.writer(f).writerows(rows)\nprint('Report generated')",
+        "inputs": {
+          "rows": {
+            "$ref": "inputs.rows"
+          }
+        }
+      }
+    }
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "required": [
+      "rows"
+    ]
+  }
+}

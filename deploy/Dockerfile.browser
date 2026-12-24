@@ -1,0 +1,6 @@
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends chromium ca-certificates fonts-liberation \
+    && rm -rf /var/lib/apt/lists/* && useradd -m -u 10001 browser
+USER browser
+ENV HOME=/tmp
+ENTRYPOINT ["chromium","--headless","--no-sandbox","--disable-dev-shm-usage","--disable-quic","--disable-background-networking","--disable-sync","--no-first-run","--no-default-browser-check","--disable-extensions","--remote-debugging-address=0.0.0.0","--remote-debugging-port=9222","--user-data-dir=/tmp/chrome","--proxy-server=http://egress:8080","--proxy-bypass-list=<-loopback>","about:blank"]

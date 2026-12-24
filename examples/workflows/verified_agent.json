@@ -1,0 +1,42 @@
+{
+  "name": "verified-agent",
+  "version": "1",
+  "description": "Primary agent produces structured answer; deterministic verification routes low-confidence output for independent review.",
+  "nodes": [
+    {
+      "id": "primary",
+      "kind": "agent",
+      "config": {
+        "models": [{"provider":"openai","model":"REPLACE_WITH_AVAILABLE_MODEL"}],
+        "system": "Return JSON only, containing answer (string) and confidence (number between 0 and 1). Do not invent facts.",
+        "prompt": {"$ref":"inputs.question"},
+        "output_schema":{"type":"object","properties":{"answer":{"type":"string"},"confidence":{"type":"number"}},"required":["answer","confidence"],"additionalProperties":false}
+      }
+    },
+    {
+      "id": "threshold",
+      "kind": "compare",
+      "needs": ["primary"],
+      "config": {"predicate":{"op":"gte","left":{"$ref":"outputs.primary.structured.confidence"},"right":0.8}}
+    },
+    {
+      "id":"review",
+      "kind":"agent",
+      "needs":["threshold","primary"],
+      "when":{"op":"eq","left":{"$ref":"outputs.threshold.passed"},"right":false},
+      "config":{
+        "models":[{"provider":"anthropic","model":"REPLACE_WITH_AVAILABLE_MODEL"}],
+        "system":"Provide an independent answer; articulate uncertainty.",
+        "prompt":{"$ref":"inputs.question"}
+      }
+    },
+    {
+      "id":"accept",
+      "kind":"value",
+      "needs":["primary","threshold","review"],
+      "join":"settled",
+      "approval":"Review primary answer and any independent second opinion.",
+      "config":{"value":{"approved":true}}
+    }
+  ]
+}

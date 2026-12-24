@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "relaygraph": {
+      "command": "relaygraph-mcp",
+      "args": [],
+      "env": {
+        "RELAYGRAPH_URL": "http://127.0.0.1:8765",
+        "RELAYGRAPH_API_TOKEN": "REPLACE_WITH_SCOPED_AGENT_TOKEN"
+      }
+    }
+  }
+}

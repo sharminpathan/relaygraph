@@ -1,0 +1,25 @@
+services:
+  studio:
+    build:
+      context: ..
+    command: ["serve", "--host", "0.0.0.0", "--allow-remote", "--workers", "0"]
+    environment:
+      RELAYGRAPH_API_TOKEN: ${RELAYGRAPH_API_TOKEN:?Set a strong token}
+      RELAYGRAPH_ALLOWED_OPERATIONS: ${RELAYGRAPH_ALLOWED_OPERATIONS:-}
+    ports: ["127.0.0.1:8765:8765"]
+    volumes: ["data:/data"]
+    security_opt: ["no-new-privileges:true"]
+  worker:
+    build:
+      context: ..
+    command: ["worker", "--concurrency", "4"]
+    environment:
+      RELAYGRAPH_ALLOWED_OPERATIONS: ${RELAYGRAPH_ALLOWED_OPERATIONS:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      SLACK_TOKEN: ${SLACK_TOKEN:-}
+    volumes: ["data:/data"]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  data:

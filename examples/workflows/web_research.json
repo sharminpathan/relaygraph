@@ -1,0 +1,40 @@
+{
+  "name": "web-research",
+  "version": "1",
+  "nodes": [
+    {
+      "id": "read",
+      "kind": "web",
+      "config": {
+        "url": {
+          "$ref": "inputs.url"
+        }
+      }
+    },
+    {
+      "id": "report",
+      "kind": "artifact",
+      "needs": [
+        "read"
+      ],
+      "config": {
+        "name": "research.txt",
+        "format": "txt",
+        "content": {
+          "$ref": "outputs.read.text"
+        }
+      }
+    }
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
+    ]
+  }
+}

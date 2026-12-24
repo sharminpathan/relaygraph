@@ -1,0 +1,79 @@
+# Single-pod deployment: SQLite requires local-disk semantics; don't scale replicas.
+# Create secret relaygraph-api with key token before applying.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: relaygraph-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: relaygraph
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: relaygraph
+  template:
+    metadata:
+      labels:
+        app: relaygraph
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+      - name: server
+        image: relaygraph:0.2.0
+        imagePullPolicy: IfNotPresent
+        args: ["serve","--host","0.0.0.0","--allow-remote","--workers","4"]
+        ports:
+        - containerPort: 8765
+        env:
+        - name: RELAYGRAPH_API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: relaygraph-api
+              key: token
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8765
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: "2"
+            memory: 1Gi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: relaygraph-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: relaygraph
+spec:
+  selector:
+    app: relaygraph
+  ports:
+  - port: 8765
+    targetPort: 8765
+  type: ClusterIP

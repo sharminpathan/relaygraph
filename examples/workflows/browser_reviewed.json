@@ -1,0 +1,41 @@
+{
+  "name": "reviewed-browser",
+  "version": "1",
+  "nodes": [
+    {
+      "id": "browser",
+      "kind": "browser",
+      "timeout": 60,
+      "approval": "Review the destination and all browser actions.",
+      "config": {
+        "actions": [
+          {
+            "op": "goto",
+            "url": {
+              "$ref": "inputs.url"
+            }
+          },
+          {
+            "op": "read",
+            "selector": "body"
+          },
+          {
+            "op": "screenshot",
+            "name": "page.png"
+          }
+        ]
+      }
+    }
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
+    ]
+  }
+}
